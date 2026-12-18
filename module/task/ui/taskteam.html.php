@@ -73,50 +73,32 @@ if(!empty($task->team))
             h::td
             (
                 set::width('135px'),
-                inputControl
+                effortInput
                 (
-                    input
-                    (
-                        set::name("teamEstimate[]"),
-                        set::value((float)$member->estimate),
-                        $hourDisabled ? set::readonly(true) : null,
-                        set::placeholder($lang->task->estimateAB)
-                    ),
-                    to::suffix($lang->task->suffixHour),
-                    set::suffixWidth(20)
+                    set::name("teamEstimate[]"),
+                    set::value((float)$member->estimate),
+                    $hourDisabled ? set::readonly(true) : null
                 )
             ),
             h::td
             (
                 set::width('135px'),
-                inputControl
+                effortInput
                 (
-                    input
-                    (
-                        set::name("teamConsumed[]"),
-                        set::value((float)$member->consumed),
-                        set::readonly(true),
-                        set::placeholder($lang->task->consumedAB)
-                    ),
-                    to::suffix($lang->task->suffixHour),
-                    set::suffixWidth(20)
+                    set::name("teamConsumed[]"),
+                    set::value((float)$member->consumed),
+                    set::readonly(true)
                 )
             ),
             h::td
             (
                 setClass('required'),
                 set::width('135px'),
-                inputControl
+                effortInput
                 (
-                    input
-                    (
-                        set::name("teamLeft[]"),
-                        set::value((float)$member->left),
-                        $hourDisabled ? set::readonly(true) : null,
-                        set::placeholder($lang->task->leftAB)
-                    ),
-                    to::suffix($lang->task->suffixHour),
-                    set::suffixWidth(20)
+                    set::name("teamLeft[]"),
+                    set::value((float)$member->left),
+                    $hourDisabled ? set::readonly(true) : null
                 )
             ),
             h::td
@@ -166,47 +148,23 @@ for($i; $i < $count; $i ++)
         h::td
         (
             set::width('135px'),
-            inputControl
-            (
-                input
-                (
-                    set::name("teamEstimate[]"),
-                    set::placeholder($lang->task->estimateAB)
-                ),
-                to::suffix($lang->task->suffixHour),
-                set::suffixWidth(20)
-            )
+            effortInput(set::name("teamEstimate[]"))
         ),
         !empty($task->team) ? h::td
         (
             set::width('135px'),
-            inputControl
+            effortInput
             (
-                input
-                (
-                    set::name("teamConsumed[]"),
-                    set::value(0),
-                    set::readonly(true),
-                    set::placeholder($lang->task->consumedAB)
-                ),
-                to::suffix($lang->task->suffixHour),
-                set::suffixWidth(20)
+                set::name("teamConsumed[]"),
+                set::value(0),
+                set::readonly(true)
             )
         ) : null,
         !empty($task->team) ? h::td
         (
             setClass('required'),
             set::width('135px'),
-            inputControl
-            (
-                input
-                (
-                    set::name("teamLeft[]"),
-                    set::placeholder($lang->task->leftAB)
-                ),
-                to::suffix($lang->task->suffixHour),
-                set::suffixWidth(20)
-            )
+            effortInput(set::name("teamLeft[]"))
         ) : null,
         h::td
         (

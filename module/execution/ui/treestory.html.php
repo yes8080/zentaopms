@@ -286,7 +286,7 @@ div
             item
             (
                 set::name($lang->story->estimate),
-                $story->estimate . $config->hourUnit
+                helper::formatHours((float)$story->estimate) . $config->hourUnit
             ),
             in_array($story->source, $config->story->feedbackSource) ? item
             (

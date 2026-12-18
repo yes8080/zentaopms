@@ -48,7 +48,7 @@ else
                 span
                 (
                     setClass('label secondary-pale'),
-                    $task->consumed . $lang->task->suffixHour
+                    helper::formatEffort((float)$task->consumed)
                 )
             ),
             span
@@ -61,9 +61,8 @@ else
                     span
                     (
                         setID('totalConsumed'),
-                        $task->consumed
-                    ),
-                    $lang->task->suffixHour
+                        helper::formatEffort((float)$task->consumed)
+                    )
                 )
             )
         )

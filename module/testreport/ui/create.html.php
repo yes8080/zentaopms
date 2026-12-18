@@ -318,7 +318,7 @@ foreach($bugInfo as $infoKey => $infoValue)
     );
 }
 
-
+foreach($stories as $story) $story->estimate = helper::formatHours((float)$story->estimate) . $config->hourUnit;
 panel
 (
     formPanel
@@ -502,7 +502,7 @@ panel
             formGroup
             (
                 set::label($lang->testreport->report),
-                set::control('editor'),
+                set::control(array('control' => 'editor', 'templateType' => 'testreport')),
                 set::name('report')
             )
         ),

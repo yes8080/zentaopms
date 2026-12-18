@@ -15,6 +15,7 @@ jsVar('unfoldEffort', $lang->task->unfoldEffort);
 
 if(isInModal()) set::id("modal-record-hours-task-{$task->id}");
 $isEn = $app->getClientLang() == 'en';
+$labelSuffix = $isEn ? '(' . helper::getEffortUnit() . ')' : '';
 
 modalHeader
 (
@@ -29,7 +30,7 @@ modalHeader
             span
             (
                 setClass('label secondary-pale'),
-                helper::formatHours($task->estimate) . $lang->task->suffixHour
+                helper::formatEffort((float)$task->estimate)
             )
         ),
         span
@@ -42,9 +43,8 @@ modalHeader
                 span
                 (
                     setID('totalConsumed'),
-                    helper::formatHours($task->consumed)
-                ),
-                $lang->task->suffixHour
+                    helper::formatEffort((float)$task->consumed)
+                )
             )
         )
     )
@@ -63,8 +63,8 @@ if($efforts)
         $effortRows = '';
         foreach($efforts as $effort)
         {
-            $effort->consumed = helper::formatHours($effort->consumed);
-            $effort->left     = helper::formatHours($effort->left);
+            $effort->consumed = helper::formatEffortSplit((float)$effort->consumed);
+            $effort->left     = helper::formatEffortSplit((float)$effort->left);
 
             $canOperateEffort = $this->task->canOperateEffort($task, $effort);
             $operateTips      = $canOperateEffort ? '' : $lang->task->effortOperateTips;
@@ -74,8 +74,8 @@ if($efforts)
             $effortRows .= "<td>{$effort->date}</td>";
             $effortRows .= "<td>" . zget($users, $effort->account) . "</td>";
             $effortRows .= "<td>{$effort->work}</td>";
-            $effortRows .= "<td>{$effort->consumed} {$lang->task->suffixHour}</td>";
-            $effortRows .= "<td>{$effort->left} {$lang->task->suffixHour}</td>";
+            $effortRows .= "<td>{$effort->consumed}</td>";
+            $effortRows .= "<td>{$effort->left}</td>";
             $effortRows .= "<td>";
             if(common::hasPriv($app->rawModule, 'editEffort'))     $effortRows .= "<a class='btn ghost toolbar-item square size-sm text-primary edit-effort' data-on='click' " . ($canOperateEffort ? "data-call='loadModal($.createLink(\"$app->rawModule\", \"editEffort\", \"id={$effort->id}\"))' " : '') . (!$canOperateEffort ? 'disabled ' : '') . ($operateTips ? "title='" . sprintf($operateTips, $lang->task->update) . "' " : '') . "><i class='icon icon-edit'></i></a>";
             if(common::hasPriv($app->rawModule, 'deleteWorkhour')) $effortRows .= "<a class='btn ghost toolbar-item square size-sm ajax-submit text-primary' data-confirm='{$lang->task->confirmDeleteEffort}' href='" . createLink($app->rawModule, 'deleteWorkhour', "id={$effort->id}") ."' ". (!$canOperateEffort ? 'disabled ' : '') . ($operateTips ? "title='" . sprintf($operateTips, $lang->delete) . "' " : '') . "'><i class='icon icon-trash'/></a></td>";
@@ -111,12 +111,12 @@ if($efforts)
                 h::th
                 (
                     width('60px'),
-                    $lang->task->consumedHours . ($isEn ? $lang->task->labelSuffixHour : '')
+                    $lang->task->consumedHours . $labelSuffix
                 ),
                 h::th
                 (
                     width('60px'),
-                    $lang->task->leftAB . ($isEn ? $lang->task->labelSuffixHour : '')
+                    $lang->task->leftAB . $labelSuffix
                 ),
                 h::th
                 (
@@ -205,31 +205,17 @@ else
         (
             set::required(true),
             set::name('consumed'),
-            set::label($lang->task->consumedHours . ($isEn ? $lang->task->labelSuffixHour : '')),
-            set::width('80px'),
-            set::control
-            (
-                array(
-                    'type' => 'inputControl',
-                    'suffix' => $lang->task->suffixHour,
-                    'suffixWidth' => 20
-                )
-            )
+            set::label($lang->task->consumedHours . $labelSuffix),
+            set::width('120px'),
+            set::control('effortInput')
         ),
         formBatchItem
         (
             set::required(true),
             set::name('left'),
-            set::label($lang->task->leftAB . ($isEn ? $lang->task->labelSuffixHour : '')),
-            set::width('80px'),
-            set::control
-            (
-                array(
-                    'type' => 'inputControl',
-                    'suffix' => $lang->task->suffixHour,
-                    'suffixWidth' => 20
-                )
-            )
+            set::label($lang->task->leftAB . $labelSuffix),
+            set::width('120px'),
+            set::control('effortInput')
         )
     );
 }

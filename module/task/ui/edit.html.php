@@ -18,6 +18,9 @@ jsVar('projectID', $task->project);
 jsVar('oldStoryID', $task->story);
 jsVar('oldAssignedTo', $task->assignedTo);
 jsVar('oldExecutionID', $task->execution);
+jsVar('manageLinkList', $manageLinkList);
+jsVar('executionMultiple', $execution->multiple);
+jsVar('manageTeamMemberText', $lang->execution->manageTeamMember);
 jsVar('oldConsumed', $task->consumed);
 jsVar('objectID', $execution->multiple ? $execution->id : $execution->project);
 jsVar('taskStatus', $taskStatus);
@@ -57,6 +60,7 @@ if($this->config->edition == 'ipd')
 
 if(!empty($task->team))
 {
+    $teamIndex = 1;
     foreach($task->team as $member)
     {
         $member->team           = $member->account;
@@ -64,6 +68,7 @@ if(!empty($task->team))
         $member->teamEstimate   = (float)$member->estimate;
         $member->teamConsumed   = (float)$member->consumed;
         $member->teamLeft       = (float)$member->left;
+        $member->dataIndex      = $teamIndex;
         $member->memberDisabled = false;
         $member->memberStatus   = $member->status;
         if($member->memberStatus == 'done') $member->memberDisabled = true;
@@ -74,6 +79,7 @@ if(!empty($task->team))
         }
 
         $member->hourDisabled = $member->memberDisabled;
+        $teamIndex++;
     }
 }
 
@@ -98,7 +104,9 @@ detailForm
     set::objectType('task'),
     set::objectID($task->id),
     set::fields($fields),
-    set::ajax(array('beforeSubmit' => jsRaw('clickSubmit'))),
+    set::ajax(array('beforeSubmit' => jsRaw('function(e){return window.clickSubmit.call(this, e);}'))),
+    set::autoSave(array('extraFields' => array('team', 'teamEstimate', 'teamConsumed', 'teamLeft', 'teamSource'))),
+    set(array('data-no-batch' => 'true')),
     to::suffix
     (
         aiAgentEntry
@@ -121,11 +129,13 @@ detailForm
                     set::tagName('div'),
                     setID('teamTable'),
                     set::mode('add'),
+                    set::idKey('dataIndex'),
+                    set::autoSave(false),
                     !empty($task->team) ? set::data(array_values($task->team)) : null,
                     set::sortable(true),
                     set::size('sm'),
                     set::minRows(3),
-                    set::onRenderRow(jsRaw('renderRowData')),
+                    set::onRenderRow(jsRaw('function($row, index, row){return window.renderRowData.call(this, $row, index, row);}')),
                     formBatchItem
                     (
                         set::name('id'),
@@ -147,12 +157,7 @@ detailForm
                         set::width('135px'),
                         set::control('inputGroup'),
                         set::required(true),
-                        inputControl
-                        (
-                            input(set::name("teamEstimate")),
-                            to::suffix($lang->task->suffixHour),
-                            set::suffixWidth(20)
-                        )
+                        effortInput(set::name("teamEstimate"))
                     ),
                     !empty($task->team) ? formBatchItem
                     (
@@ -160,12 +165,7 @@ detailForm
                         set::label($lang->task->consumedAB),
                         set::width('135px'),
                         set::control('inputGroup'),
-                        inputControl
-                        (
-                            input(set::name("teamConsumed")),
-                            to::suffix($lang->task->suffixHour),
-                            set::suffixWidth(20)
-                        )
+                        effortInput(set::name("teamConsumed"))
                     ) : null,
                     !empty($task->team) ? formBatchItem
                     (
@@ -174,12 +174,7 @@ detailForm
                         set::width('135px'),
                         set::control('inputGroup'),
                         set::required(true),
-                        inputControl
-                        (
-                            input(set::name("teamLeft")),
-                            to::suffix($lang->task->suffixHour),
-                            set::suffixWidth(20)
-                        )
+                        effortInput(set::name("teamLeft"))
                     ) : null,
                     formBatchItem
                     (

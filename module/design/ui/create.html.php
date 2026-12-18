@@ -78,6 +78,7 @@ formPanel
             editor
             (
                 set::name('desc'),
+                set::templateType('design'),
                 set::rows('5')
             )
         )

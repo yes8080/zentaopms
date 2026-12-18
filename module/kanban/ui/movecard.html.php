@@ -8,6 +8,8 @@
  * @link        https://www.zentao.net
  */
 namespace zin;
+
+jsVar('cardID', $card->id);
 modalHeader
 (
     set::title($lang->kanban->moveCard),

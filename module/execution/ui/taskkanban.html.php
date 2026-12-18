@@ -28,6 +28,9 @@ foreach($kanbanGroup as $index => $group)
     $group['colProps']    = array('actions' => jsRaw('window.getColActions'));
     $group['itemProps']   = array('actions' => jsRaw('window.getItemActions'));
 
+    $group['backgroundPattern'] = 'horizontal';
+    if($groupBy === 'default') $group['laneProps'] = array('actions' => jsRaw('window.getLaneActions'));
+
     foreach($group['data']['lanes'] as $lane) $lanePairs[$lane['id']] = $lane['type'];
     foreach($group['data']['cols'] as $colIndex => $col)
     {
@@ -71,7 +74,7 @@ if($config->edition == 'ipd')
     $canStartExecution = empty($executionStatus['disabled']);
 }
 
-jsVar('laneCount',  $laneCount);
+jsVar('+laneCount', $laneCount);
 jsVar('cardLang', $lang->kanbancard);
 jsVar('groupCols', $groupCols);
 jsVar('lanePairs', $lanePairs);

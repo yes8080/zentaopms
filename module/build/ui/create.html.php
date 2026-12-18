@@ -284,6 +284,7 @@ formPanel
             editor
             (
                 set::name('desc'),
+                set::templateType('build'),
                 set::rows('10')
             )
         ),

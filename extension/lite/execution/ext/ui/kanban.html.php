@@ -27,6 +27,8 @@ foreach($kanbanList as $current => $region)
         $group['laneProps']   = array('actions' => jsRaw('window.getLaneActions'));
         $group['itemProps']   = array('actions' => jsRaw('window.getItemActions'));
 
+        $group['backgroundPattern'] = 'horizontal';
+
         if($execution->displayCards > 0)
         {
             $group['minLaneHeight'] = $execution->displayCards * 70;
@@ -110,6 +112,10 @@ if($canBatchCreateTask) $createMenu[] = array('text' => $lang->execution->batchC
 jsVar('laneCount', $laneCount);
 jsVar('taskToOpen', $taskToOpen);
 jsVar('isLimited', $isLimited);
+jsVar('effortUnit',      zget($config->execution, 'effortUnit', 'hour'));
+jsVar('effortWorkhours', !empty($config->execution->defaultWorkhours) ? (float)$config->execution->defaultWorkhours : 8);
+jsVar('effortUnitShort', helper::getEffortUnit('short'));
+jsVar('effortUnitLong',  helper::getEffortUnit('long'));
 jsVar('childrenAB', $lang->task->childrenAB);
 jsVar('parentAB', $lang->task->parentAB);
 jsVar('kanbanLang', $lang->kanban);

@@ -92,6 +92,7 @@ formBatchPanel
         set::width('220px'),
         set::name('closedReasonBox'),
         set::control('inputGroup'),
+        set::ditto(true),
         inputGroup
         (
             picker

@@ -19,7 +19,7 @@ if(!$longBlock)
 }
 else
 {
-    foreach($stories as $story) $story->estimate .= $config->hourUnit;
+    foreach($stories as $story) $story->estimate = helper::formatHours((float)$story->estimate) . $config->hourUnit;
 }
 
 $method = $block->params->type == 'assignedTo' ? 'work' : 'contribute';

@@ -22,6 +22,9 @@ jsVar('disabledprograms', !empty($globalDisableProgram));
 jsVar('beginLessThanParent', $lang->project->beginLessThanParent);
 jsVar('endGreatThanParent', $lang->project->endGreatThanParent);
 
+/* 部分勾选的项目关闭后禁止修改、被过滤掉时，打开批量编辑页先给出提示。 */
+if(!empty($filteredTip)) pageJS("zui.Modal.alert({message: '" . $filteredTip . "', icon: 'icon-exclamation-sign', iconClass: 'warning-pale rounded-full icon-2x'});\n");
+
 $setCode = (isset($config->setCode) and $config->setCode == 1);
 $items = array();
 $items[] = array
@@ -40,11 +43,13 @@ $items[] = array
 );
 $items[] = array
 (
-    'name'    => 'parent',
-    'label'   => $lang->project->program,
-    'control' => 'picker',
-    'items'   => $programs,
-    'width'   => '136px'
+    'name'         => 'parent',
+    'label'        => $lang->project->program,
+    'control'      => 'picker',
+    'items'        => $programs,
+    'ditto'        => true,
+    'defaultDitto' => 'off',
+    'width'        => '136px'
 );
 $items[] = array
 (
