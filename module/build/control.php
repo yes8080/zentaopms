@@ -62,6 +62,7 @@ class build extends control
         if(!empty($_POST))
         {
             $build = $this->buildZen->buildBuildForCreate();
+            if(!$this->buildZen->checkPrivByBuildParents($build)) return $this->sendError($this->lang->error->accessDenied);
             if(!empty($_FILES['buildFiles'])) $_FILES['files'] = $_FILES['buildFiles'];
             if(strpos($this->config->build->create->requiredFields, 'files') !== false && empty($_FILES['files']['name'][0]))
             {
@@ -82,10 +83,11 @@ class build extends control
             return $this->sendSuccess(array('load' => $this->createLink($this->app->rawModule, 'view', "buildID=$buildID"), 'id' => $buildID, 'changes' => $objectChanges));
         }
 
-        if(in_array($this->app->tab, array('execution', 'project'))) $this->session->set('project', $projectID);
-
         $status = empty($this->config->CRProduct) ? 'noclosed' : '';
-        $this->buildZen->assignCreateData($productID, $executionID, $projectID, $status);
+        if(!$this->buildZen->assignCreateData($productID, $executionID, $projectID, $status)) return $this->sendError($this->lang->error->accessDenied);
+
+        if(in_array($this->app->tab, array('execution', 'project'))) $this->session->set('project', $projectID);
+        $this->display();
     }
 
     /**
@@ -98,17 +100,20 @@ class build extends control
      */
     public function edit(int $buildID)
     {
+        if(!$this->buildZen->checkPrivByBuild($buildID)) return $this->sendError($this->lang->error->accessDenied);
+
         if(!empty($_POST))
         {
             $build = $this->buildZen->buildBuildForEdit($buildID);
+            if(!$this->buildZen->checkPrivByBuildParents($build)) return $this->sendError($this->lang->error->accessDenied);
             $changes = $this->build->update($buildID, $build);
             if(dao::isError()) return $this->sendError(dao::getError());
 
-            $change[$buildID] = $changes;
-            $this->unlinkOldBranch($change);
-
             if($changes)
             {
+                $change[$buildID] = $changes;
+                $this->buildZen->unlinkOldBranch($change);
+
                 $actionID = $this->loadModel('action')->create('build', $buildID, 'Edited');
                 if(!empty($changes)) $this->action->logHistory($actionID, $changes);
             }
@@ -209,6 +214,8 @@ class build extends control
      */
     public function delete(int $buildID, string $from = 'execution')
     {
+        if(!$this->buildZen->checkPrivByBuild($buildID)) return $this->sendError($this->lang->error->accessDenied);
+
         $build = $this->build->getById($buildID);
         $this->build->delete(TABLE_BUILD, $buildID);
 
@@ -418,6 +425,8 @@ class build extends control
      */
     public function linkStory(int $buildID = 0, string $browseType = '', int $param = 0, string $orderBy = 'id_desc', int $recTotal = 0, int $recPerPage = 100, int $pageID = 1)
     {
+        if(!$this->buildZen->checkPrivByBuild($buildID)) return $this->sendError($this->lang->error->accessDenied);
+
         if(!empty($_POST['stories']))
         {
             if($this->post->stories) $this->build->linkStory($buildID, $this->post->stories);
@@ -447,13 +456,14 @@ class build extends control
         $this->loadModel('story');
         $executionID = $build->execution ? (int)$build->execution : (int)$build->project;
         $excludeStoryIdList = $this->buildZen->getExcludeStoryIdList($build);
+
         if($browseType == 'bysearch')
         {
-            $allStories = $this->story->getBySearch($build->product, $build->branch, (int)$param, $orderBy, $executionID, 'story', $excludeStoryIdList, '', $pager);
+            $allStories = $this->story->getBySearch($build->product, $build->branch, (int)$param, $orderBy, $executionID, 'story', $excludeStoryIdList, '', $pager, true);
         }
         else
         {
-            $allStories = $this->story->getExecutionStories($executionID, $build->product, $orderBy, 'byBranch', $build->branch, 'story', $excludeStoryIdList, $pager);
+            $allStories = $this->story->getExecutionStories($executionID, $build->product, $orderBy, 'byBranch', $build->branch, 'story', $excludeStoryIdList, $pager, true);
         }
 
         $checkedRows = array();
@@ -487,6 +497,8 @@ class build extends control
      */
     public function unlinkStory(int $buildID, int $storyID)
     {
+        if(!$this->buildZen->checkPrivByBuild($buildID)) return $this->sendError($this->lang->error->accessDenied);
+
         $this->build->unlinkStory($buildID, $storyID);
 
         $this->loadModel('action')->create($this->app->rawModule, $buildID, 'unlinkstory', '', $storyID);
@@ -504,6 +516,8 @@ class build extends control
     */
     public function ajaxGetBranch(int $buildID, int $newBranch)
     {
+        if(!$this->buildZen->checkPrivByBuild($buildID)) return $this->sendError($this->lang->error->accessDenied);
+
         $build = $this->build->getByID($buildID);
         if(!$build) return '';
 
@@ -557,49 +571,10 @@ class build extends control
      */
     public function batchUnlinkStory(int $buildID)
     {
+        if(!$this->buildZen->checkPrivByBuild($buildID)) return $this->sendError($this->lang->error->accessDenied);
+
         if($this->post->storyIdList) $this->build->batchUnlinkStory($buildID, $this->post->storyIdList);
         return $this->sendSuccess(array('load' => $this->createLink($this->app->rawModule, 'view', "buildID=$buildID&type=story")));
-    }
-
-    /**
-     * 编辑版本时，解除跟未关联分支的需求和Bug的关联。
-     * Unlink story and bug when edit branch of build.
-     *
-     * @param  array $changes
-     * @access pulic
-     * @return void
-     */
-    public function unlinkOldBranch(array $changes)
-    {
-        foreach($changes as $buildID => $changeList)
-        {
-            $oldBranch = '';
-            $newBranch = '';
-            foreach($changeList as $change)
-            {
-                if($change['field'] == 'branch')
-                {
-                    $oldBranch = $change['old'];
-                    $newBranch = $change['new'];
-                    break;
-                }
-            }
-            $build       = $this->build->getByID($buildID);
-            $planStories = $build->allStories ? $this->loadModel('story')->getByList($build->allStories) : array();
-            $planBugs    = $build->allBugs ? $this->loadModel('bug')->getByIdList($build->allBugs) : array();
-            if($oldBranch)
-            {
-                foreach($planStories as $storyID => $story)
-                {
-                    if($story->branch and strpos(",$newBranch,", ",$story->branch,") === false) $this->build->unlinkStory($buildID, $storyID);
-                }
-
-                foreach($planBugs as $bugID => $bug)
-                {
-                    if($bug->branch and strpos(",$newBranch,", ",$bug->branch,") === false) $this->build->unlinkBug($buildID, $bugID);
-                }
-            }
-        }
     }
 
     /**
@@ -617,6 +592,8 @@ class build extends control
      */
     public function linkBug(int $buildID = 0, string $browseType = '', int $param = 0, int $recTotal = 0, int $recPerPage = 100, int $pageID = 1)
     {
+        if(!$this->buildZen->checkPrivByBuild($buildID)) return $this->sendError($this->lang->error->accessDenied);
+
         if(!empty($_POST['bugs']))
         {
             $this->build->linkBug($buildID, $this->post->bugs, (array)$this->post->resolvedBy);
@@ -674,6 +651,8 @@ class build extends control
      */
     public function unlinkBug(int $buildID, int $bugID)
     {
+        if(!$this->buildZen->checkPrivByBuild($buildID)) return $this->sendError($this->lang->error->accessDenied);
+
         $this->build->unlinkBug($buildID, $bugID);
         return $this->sendSuccess(array('load' => $this->createLink($this->app->rawModule, 'view', "buildID=$buildID&type=bug")));
     }
@@ -688,6 +667,8 @@ class build extends control
      */
     public function batchUnlinkBug(int $buildID)
     {
+        if(!$this->buildZen->checkPrivByBuild($buildID)) return $this->sendError($this->lang->error->accessDenied);
+
         if($this->post->bugIdList) $this->build->batchUnlinkBug($buildID, $this->post->bugIdList);
         return $this->sendSuccess(array('load' => $this->createLink($this->app->rawModule, 'view', "buildID=$buildID&type=bug")));
     }

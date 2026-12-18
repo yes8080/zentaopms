@@ -52,6 +52,7 @@ class checkList extends wg
     protected function build()
     {
         list($items, $inline, $disabled, $className, $title) = $this->prop(array('items', 'inline', 'disabled', 'className', 'title'));
+        $title = $title ?? '';
 
         if(!empty($items))
         {
@@ -60,7 +61,7 @@ class checkList extends wg
             {
                 if(!is_array($item))         $item = array('text' => $item, 'value' => $key);
                 if(!isset($item['checked'])) $item['checked'] = in_array($item['value'], $valueList);
-                if(!empty($item[$title])) $item['title'] = $item[$title];
+                if($title !== null && !empty($item[$title])) $item['title'] = $item[$title];
                 $items[$key] = $this->onBuildItem($item);
             }
         }

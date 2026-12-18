@@ -12,6 +12,7 @@
 namespace zin;
 
 $module  = $app->tab == 'devops' ? 'repo' : $app->tab;
+$app->loadLang('pipeline');
 $inModal = isInModal() || !empty($fromModal);
 $inModal ? null : dropmenu
 (
@@ -140,14 +141,15 @@ featureBar
     $breadcrumbItems
 );
 
-if(!empty($diffText))
+if($showDiffHub)
 {
     zui::diffHub
     (
-        set::diffText($diffText),
+        set::diffUrl($diffUrl),
         set::enableAnnotations(false),
         set::product(0),
         set::module(''),
+        set::labels($lang->pipeline->diffHub->labels),
         set::repoID($repoID),
         set::ppmID(0)
     );

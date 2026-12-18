@@ -24,7 +24,31 @@ formPanel
                 set::name('showWIP'),
                 set::items($lang->kanban->showWIPList),
                 set::inline(true),
-                set::value($kanban->showWIP)
+                set::value($kanban->showWIP),
+                on::change('toggleLimitWIPBox')
+            )
+        )
+    ),
+    formRow
+    (
+        setID('limitWIPCountBox'),
+        !$kanban->showWIP ? set::className('hidden') : null,
+        formGroup
+        (
+            set::label($lang->kanban->limitWIPCount),
+            radioList
+            (
+                set::name('limitWIP'),
+                set::items($lang->kanban->limitWIPList),
+                set::inline(true),
+                set::value($kanban->limitWIP)
+            ),
+            btn
+            (
+                set::icon('help'),
+                toggle::tooltip(array('placement' => 'right', 'title' => $lang->kanban->limitWIPTip, 'type' => 'white', 'class-name' => 'text-gray border border-light')),
+                set::square(true),
+                setClass('ghost text-gray h-6 py-3.5 ml-0.5 tooltip-btn')
             )
         )
     ),
@@ -43,7 +67,8 @@ formPanel
                     (
                         set::name('fluidBoard'),
                         set::items(array('0' => $lang->kanbancolumn->fluidBoardList[0])),
-                        set::value($kanban->fluidBoard)
+                        set::value($kanban->fluidBoard),
+                        on::change('handleKanbanWidthAttr')
                     ),
                     div
                     (
@@ -61,7 +86,8 @@ formPanel
                     (
                         set::name('fluidBoard'),
                         set::items(array(1 => $lang->kanbancolumn->fluidBoardList[1])),
-                        set::value($kanban->fluidBoard)
+                        set::value($kanban->fluidBoard),
+                        on::change('handleKanbanWidthAttr')
                     ),
                     div
                     (
@@ -147,6 +173,20 @@ formPanel
                 set::items($lang->kanban->alignmentList),
                 set::inline(true),
                 set::value($kanban->alignment)
+            )
+        )
+    ),
+    formRow
+    (
+        formGroup
+        (
+            set::label($lang->kanban->backgroundPattern),
+            radioList
+            (
+                set::name('backgroundPattern'),
+                set::items($lang->kanban->backgroundPatternList),
+                set::inline(true),
+                set::value($kanban->backgroundPattern)
             )
         )
     )

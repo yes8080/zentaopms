@@ -843,6 +843,9 @@ class baseControl
             return $this->output;
         }
 
+        $modulePath = $this->app->getModulePath($appName, $moduleName);
+        if(!is_file($modulePath . 'control.php')) return '';
+
         $currentModuleName = $this->moduleName;
         $currentMethodName = $this->methodName;
         $currentParams     = $this->app->getParams();
@@ -892,7 +895,6 @@ class baseControl
          * 设置引用的文件和路径。
          * Set the paths and files to included.
          */
-        $modulePath        = $this->app->getModulePath($appName, $moduleName);
         $moduleControlFile = $modulePath . 'control.php';
         $actionExtPath     = $this->app->getModuleExtPath($moduleName, 'control');
         $file2Included     = $moduleControlFile;
@@ -947,8 +949,6 @@ class baseControl
          * 加载控制器文件。
          * Load the control file.
          */
-        if(!is_file($file2Included)) $this->app->triggerError("The control file $file2Included not found", __FILE__, __LINE__, true);
-
         chdir(dirname($file2Included));
         helper::import($file2Included);
 
@@ -957,7 +957,14 @@ class baseControl
          * Set the name of the class to be called.
          */
         $className = class_exists("my$moduleName") ? "my$moduleName" : $moduleName;
-        if(!class_exists($className)) $this->app->triggerError(" The class $className not found", __FILE__, __LINE__, true);
+        if(!class_exists($className) || !method_exists($className, $methodName))
+        {
+            $this->app->setModuleName($currentModuleName);
+            $this->app->setMethodName($currentMethodName);
+            $this->app->params = $currentParams;
+            chdir($currentPWD);
+            return '';
+        }
 
         /**
          * 解析参数，创建模块control对象。

@@ -96,7 +96,9 @@ class mainNavbar extends wg
             if($isExecutionView || $isTaskReport) return;
         }
 
-        $items = $this->prop('items');
+        $items       = $this->prop('items');
+        $badgeMode   = $this->prop('badgeMode');
+        $badgeMethod = $this->prop('badgeMethod');
 
         if($items === null)
         {
@@ -113,6 +115,8 @@ class mainNavbar extends wg
         $rightBlock = $this->block('right');
         if(empty($leftBlock)) $leftBlock = $this->buildSwitcher();
 
+        jsVar('badgeMode',   $badgeMode);
+        jsVar('badgeMethod', $badgeMethod);
         return div
         (
             setID('mainNavbar'),

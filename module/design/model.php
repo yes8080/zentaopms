@@ -419,6 +419,7 @@ class designModel extends model
         $this->loadModel('repo');
         foreach($design->commit as $commit)
         {
+            $commit->projectID       = zget($design, 'project', 0);
             $commit->originalComment = $commit->comment;
             $commit->comment         = $this->repo->replaceCommentLink($commit->comment);
         }

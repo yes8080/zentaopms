@@ -241,10 +241,11 @@ class programModel extends model
      * @param int     $queryID
      * @param bool    $hasProject
      * @param object  $pager
+     * @param array   $excludeIdList
      * @access public
      * @return array
      */
-    public function getListBySearch(string $orderBy = 'id_asc', int $queryID = 0, bool $hasProject = false, ?object $pager = null): array
+    public function getListBySearch(string $orderBy = 'id_asc', int $queryID = 0, bool $hasProject = false, ?object $pager = null, array $excludeIdList = array()): array
     {
         if($this->session->programQuery == false) $this->session->set('programQuery', ' 1 = 1');
         if($queryID)
@@ -283,6 +284,7 @@ class programModel extends model
             ->beginIF($hasProject)->andWhere('type')->in('program,project')->fi()
             ->beginIF($query)->andWhere($query)->fi()
             ->beginIF(!$this->app->user->admin)->andWhere('id')->in($objectIdList)->fi()
+            ->beginIF(!empty($excludeIdList))->andWhere('id')->notIn($excludeIdList)->fi()
             ->orderBy($orderBy)
             ->page($pager)
             ->fetchAll('id');
@@ -321,7 +323,7 @@ class programModel extends model
         $releaseGroup = $this->loadModel('release')->getGroupByProduct($productIdList);
 
         /* Get doing executions. */
-        $doingExecutions = $this->dao->select('id, project, name, begin, end')->from(TABLE_EXECUTION)
+        $doingExecutions = $this->dao->select('id, project, name, begin, end, status, progress')->from(TABLE_EXECUTION)
             ->where('type')->in('sprint,stage,kanban')
             ->andWhere('status')->eq('doing')
             ->andWhere('deleted')->eq(0)
@@ -510,10 +512,11 @@ class programModel extends model
      * @param  string      $programTitle 0|base|end
      * @param  bool        $queryAll
      * @param  object|null $pager
+     * @param  array       $excludeIdList
      * @access public
      * @return object[]
      */
-    public function getProjectList(int $programID = 0, string $browseType = 'all', int $queryID = 0, string $orderBy = 'id_desc', string $programTitle = '', bool $queryAll = false, ?object $pager = null): array
+    public function getProjectList(int $programID = 0, string $browseType = 'all', int $queryID = 0, string $orderBy = 'id_desc', string $programTitle = '', bool $queryAll = false, ?object $pager = null, array $excludeIdList = array()): array
     {
         $path = '';
         if($programID) $path = $this->getByID($programID)->path;
@@ -545,7 +548,8 @@ class programModel extends model
             ->andWhere("FIND_IN_SET('{$this->app->user->account}', t1.`reviewedBy`)")
             ->fi()
             ->beginIF($path)->andWhere('t1.path')->like($path . '%')->fi()
-            ->beginIF(!$queryAll && !$this->app->user->admin)->andWhere('t1.id')->in($this->app->user->view->projects)->fi();
+            ->beginIF(!$queryAll && !$this->app->user->admin)->andWhere('t1.id')->in($this->app->user->view->projects)->fi()
+            ->beginIF(!empty($excludeIdList))->andWhere('t1.id')->notIn($excludeIdList)->fi();
 
         if($this->cookie->involved) $stmt = $this->project->appendInvolvedCondition($stmt);
         $projectList = $stmt->orderBy($orderBy)->page($pager, $joinInvolved ? 't1.id' : '')->fetchAll('id');
@@ -1142,17 +1146,18 @@ class programModel extends model
      * @param  string      $browseType
      * @param  int         $queryID
      * @param  string      $orderBy
-     * @param  object|null $pager
      * @param  string      $programTitle
      * @param  bool        $queryAll
+     * @param  object|null $pager
+     * @param  array       $excludeIdList
      * @access public
      * @return array
      */
-    public function getProjectStats(int $programID = 0, string $browseType = 'undone', int $queryID = 0, string $orderBy = 'id_desc', string $programTitle = '', bool $queryAll = false, ?object $pager = null): array
+    public function getProjectStats(int $programID = 0, string $browseType = 'undone', int $queryID = 0, string $orderBy = 'id_desc', string $programTitle = '', bool $queryAll = false, ?object $pager = null, array $excludeIdList = array()): array
     {
         if(commonModel::isTutorialMode()) return $this->loadModel('tutorial')->getProjectStats($browseType);
 
-        $projects = $this->getProjectList($programID, $browseType, $queryID, $orderBy, $programTitle, $queryAll, $pager);
+        $projects = $this->getProjectList($programID, $browseType, $queryID, $orderBy, $programTitle, $queryAll, $pager, $excludeIdList);
         if(empty($projects)) return array();
 
         /* Get the members of project teams. */

@@ -10,6 +10,7 @@
 namespace zin;
 
 jsVar('productID', $productID);
+jsVar('executionID', $app->tab == 'execution' && isset($executionID) ? $executionID : 0);
 
 $visibleFields  = array();
 $requiredFields = array();
@@ -45,14 +46,15 @@ if($product->type != 'normal')
 {
     $items[] = array
     (
-        'name'    => 'branch',
-        'label'   => $lang->product->branchName[$product->type],
-        'hidden'  => zget($visibleFields, $product->type, true, false),
-        'control' => 'picker',
-        'items'   => $branches,
-        'value'   => $branch,
-        'width'   => '200px',
-        'ditto'   => true
+        'name'     => 'branch',
+        'label'    => $lang->product->branchName[$product->type],
+        'hidden'   => zget($visibleFields, $product->type, true, false),
+        'control'  => 'picker',
+        'items'    => $branches,
+        'value'    => $branch,
+        'width'    => '200px',
+        'required' => true,
+        'ditto'    => true
     );
 }
 

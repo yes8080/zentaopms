@@ -142,8 +142,8 @@ $lang->todo->noTodo         = '該類型沒有待辦事務';
 $lang->todo->noAssignedTo   = '被指派人不能為空';
 $lang->todo->unfinishedTodo = '待辦ID %s 不是完成狀態，不能關閉。';
 $lang->todo->today          = '今日待辦';
-$lang->todo->selectProduct  = "請選擇{$lang->productCommon}";
-$lang->todo->privateTip     = '我創建且指派給我的待辦才能設為私人事務，設為私人事務後只有我可以看到';
+$lang->todo->privateTip     = '指派給我的待辦才能設為私人事務，設為私人事務後只有被指派人可以看到';
+$lang->todo->noDataToUpdate = '沒有需要更新的資料';
 
 $lang->todo->periods['all']             = '指派自己';
 $lang->todo->periods['before']          = '未完';

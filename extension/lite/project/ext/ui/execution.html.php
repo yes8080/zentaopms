@@ -11,6 +11,11 @@
 
 namespace zin;
 
+jsVar('effortUnit',      zget($config->execution, 'effortUnit', 'hour'));
+jsVar('effortWorkhours', !empty($config->execution->defaultWorkhours) ? (float)$config->execution->defaultWorkhours : 8);
+jsVar('effortUnitShort', helper::getEffortUnit('short'));
+jsVar('effortUnitLong',  helper::getEffortUnit('long'));
+
 $this->app->loadLang('kanban');
 $kanbanview = 'kanban';
 if(!empty($_COOKIE['kanbanview'])) $kanbanview = $_COOKIE['kanbanview'];

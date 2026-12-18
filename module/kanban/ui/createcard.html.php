@@ -39,7 +39,7 @@ formPanel
         ),
         formGroup
         (
-            set::width('120px'),
+            set::width('148px'),
             inputGroup
             (
                 span
@@ -47,7 +47,7 @@ formPanel
                     set('class', 'input-group-addon'),
                     $lang->kanbancard->estimate
                 ),
-                input(set::name('estimate'), set::placeholder($lang->kanbancard->lblHour))
+                effortInput(set::name('estimate'))
             )
         )
     ),
@@ -96,8 +96,13 @@ formPanel
         formGroup
         (
             set::label($lang->kanbancard->desc),
-            editor(set::name('desc'))
+            editor(set::name('desc'), set::templateType('kanbancard'))
         )
+    ),
+    formGroup
+    (
+        set::label($lang->files),
+        fileSelector()
     )
 );
 

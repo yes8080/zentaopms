@@ -11,6 +11,7 @@ namespace zin;
 
 $this->app->loadLang('execution');
 $isEn = $app->getClientLang() == 'en';
+$labelSuffix = $isEn ? '(' . helper::getEffortUnit() . ')' : '';
 $teamOrders = array();
 foreach($task->team as $team) $teamOrders[$team->order] = $team->account;
 
@@ -26,8 +27,8 @@ $myEfforts   = array();
 $myLastOrder = 0;
 foreach($efforts as $key => $effort)
 {
-    $effort->consumed = helper::formatHours($effort->consumed);
-    $effort->left     = helper::formatHours($effort->left);
+    $effort->consumed = helper::formatEffortSplit((float)$effort->consumed);
+    $effort->left     = helper::formatEffortSplit((float)$effort->left);
 
     $prevEffort = $key > 0 ? $efforts[$key - 1] : null;
     $order      = (!$prevEffort or $prevEffort->order == $effort->order) ? $index : ++$index;
@@ -70,8 +71,8 @@ foreach($myCountList as $order => $count)
             h::td($effort->date),
             h::td(zget($users, $effort->account)),
             h::td(html($effort->work)),
-            h::td($effort->consumed . ' h'),
-            h::td($effort->left . ' h'),
+            h::td($effort->consumed),
+            h::td($effort->left),
             h::td
             (
                 common::hasPriv('task', 'editEffort') ? a
@@ -114,8 +115,8 @@ foreach($recorders as $order => $accounts)
             h::td($effort->date),
             h::td(zget($users, $effort->account)),
             h::td(html($effort->work)),
-            h::td($effort->consumed . ' h'),
-            h::td($effort->left . ' h')
+            h::td($effort->consumed),
+            h::td($effort->left)
         );
 
         $tdDom = null;
@@ -156,12 +157,12 @@ div
                     h::th
                     (
                         width('60px'),
-                        $lang->task->consumedAB . ($isEn ? $lang->task->labelSuffixHour : '')
+                        $lang->task->consumedAB . $labelSuffix
                     ),
                     h::th
                     (
                         width('60px'),
-                        $lang->task->leftAB . ($isEn ? $lang->task->labelSuffixHour : '')
+                        $lang->task->leftAB . $labelSuffix
                     ),
                     h::th
                     (

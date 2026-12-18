@@ -184,7 +184,8 @@ class bug extends control
 
         /* 检查用户是否拥有所属执行的权限。*/
         /* Check bug execution priv. */
-        if($this->bugZen->checkBugExecutionPriv($bug) === false) return;
+        $checkResult = $this->bugZen->checkBugAccessPriv($bug, true);
+        if(($checkResult['result'] ?? '') === 'fail') return $this->send($checkResult);
 
         /* Update action. */
         if($bug->assignedTo == $this->app->user->account) $this->loadModel('action')->read('bug', $bugID);
@@ -348,6 +349,9 @@ class bug extends control
         $oldBug = $this->bug->getByID($bugID);
         if(!$oldBug) return $this->send(array('result' => 'fail', 'message' => $this->lang->bug->error->notExist));
 
+        $checkResult = $this->bugZen->checkBugAccessPriv($oldBug);
+        if(($checkResult['result'] ?? '') === 'fail') return $this->send($checkResult);
+
         if($this->config->edition == 'gitfox')
         {
             $hiddenEditFields = $this->config->bug->edit->gitfoxHiddenFields;
@@ -378,7 +382,6 @@ class bug extends control
             return $this->bugZen->responseAfterOperate($bugID, $changes, $message);
         }
 
-        if($this->bugZen->checkBugExecutionPriv($oldBug) === false) return;
         $this->bugZen->setEditMenu($oldBug);
         $this->bugZen->buildEditForm($oldBug);
         $this->display();
@@ -398,7 +401,9 @@ class bug extends control
         /* Get old bug and check privilege of the execution. */
         $oldBug = $this->bug->getByID($bugID);
         if(!$oldBug) return $this->send(array('result' => 'fail', 'message' => $this->lang->bug->error->notExist));
-        if($this->bugZen->checkBugExecutionPriv($oldBug) === false) return;
+
+        $checkResult = $this->bugZen->checkBugAccessPriv($oldBug);
+        if(($checkResult['result'] ?? '') === 'fail') return $this->send($checkResult);
 
         if(!empty($_POST))
         {
@@ -454,7 +459,8 @@ class bug extends control
 
         /* 检查 bug 所属执行的权限。*/
         /* Check privilege for execution of the bug. */
-        if($this->bugZen->checkBugExecutionPriv($oldBug) === false) return;
+        $checkResult = $this->bugZen->checkBugAccessPriv($oldBug);
+        if(($checkResult['result'] ?? '') === 'fail') return $this->send($checkResult);
 
         if(!empty($_POST))
         {
@@ -502,7 +508,9 @@ class bug extends control
         /* Get bug info, and check privilege of bug 所属执行的权限。*/
         $oldBug = $this->bug->getById($bugID);
         if(!$oldBug) return $this->send(array('result' => 'fail', 'message' => $this->lang->bug->error->notExist));
-        if($this->bugZen->checkBugExecutionPriv($oldBug) === false) return;
+
+        $checkResult = $this->bugZen->checkBugAccessPriv($oldBug);
+        if(($checkResult['result'] ?? '') === 'fail') return $this->send($checkResult);
 
         if(!empty($_POST))
         {
@@ -556,7 +564,7 @@ class bug extends control
         $this->view->bug        = $oldBug;
         $this->view->execution  = $oldBug->execution ? $this->loadModel('execution')->getByID($oldBug->execution) : '';
         $this->view->users      = $users;
-        $this->view->assignedTo = isset($users[$oldBug->openedBy]) ? $oldBug->openedBy : $this->bug->getModuleOwner($oldBug->module, $oldBug->product);
+        $this->view->assignedTo = $this->bugZen->getDefaultAssignedTo($oldBug);
         $this->view->executions = $this->loadModel('product')->getExecutionPairsByProduct($oldBug->product, $oldBug->branch ? "0,{$oldBug->branch}" : '0', (int)$oldBug->project, 'stagefilter');
         $this->view->builds     = $this->build->addReleaseLabelForBuilds($oldBug->product, $builds);
         $this->view->actions    = $this->loadModel('action')->getList('bug', $bugID);
@@ -578,7 +586,9 @@ class bug extends control
         /* Get bug info, and check privilege of bug 所属执行的权限。*/
         $oldBug = $this->bug->getByID($bugID);
         if(!$oldBug) return $this->send(array('result' => 'fail', 'message' => $this->lang->bug->error->notExist));
-        if($this->bugZen->checkBugExecutionPriv($oldBug) === false) return;
+
+        $checkResult = $this->bugZen->checkBugAccessPriv($oldBug);
+        if(($checkResult['result'] ?? '') === 'fail') return $this->send($checkResult);
 
         if(!empty($_POST))
         {
@@ -636,7 +646,9 @@ class bug extends control
         /* Get bug info, and check privilege of bug 所属执行的权限。*/
         $oldBug = $this->bug->getByID($bugID);
         if(!$oldBug) return $this->send(array('result' => 'fail', 'message' => $this->lang->bug->error->notExist));
-        if($this->bugZen->checkBugExecutionPriv($oldBug) === false) return;
+
+        $checkResult = $this->bugZen->checkBugAccessPriv($oldBug);
+        if(($checkResult['result'] ?? '') === 'fail') return $this->send($checkResult);
 
         if(!empty($_POST))
         {
@@ -822,12 +834,15 @@ class bug extends control
      */
     public function linkBugs(int $bugID, string $bysearch = 'false', string $excludeBugs = '', int $queryID = 0, int $recTotal = 0, int $recPerPage = 20, int $pageID = 1)
     {
-        $bug      = $this->bug->getByID($bugID);
+        $bug = $this->bug->getByID($bugID);
+        if(!$bug) return $this->send(array('result' => 'fail', 'message' => $this->lang->bug->error->notExist));
+
         $bysearch = $bysearch === 'true';
 
         /* 检查 bug 所属执行的权限。*/
         /* Check privilege of bug 所属执行的权限。*/
-        if($this->bugZen->checkBugExecutionPriv($bug) === false) return;
+        $checkResult = $this->bugZen->checkBugAccessPriv($bug);
+        if(($checkResult['result'] ?? '') === 'fail') return $this->send($checkResult);
 
         $this->qa->setMenu($bug->product, $bug->branch);
 
@@ -893,7 +908,8 @@ class bug extends control
 
             $this->loadModel('score')->create('ajax', 'batchCreate');
 
-            return $this->bugZen->responseAfterBatchCreate($productID, $branch, $executionID, $bugIdList, $message);
+            $projectID = !empty($output['projectID']) ? (int)$output['projectID'] : 0;
+            return $this->bugZen->responseAfterBatchCreate($productID, $branch, $executionID, $bugIdList, $message, $projectID);
         }
 
         /* 把访问的产品ID等状态信息保存到session和cookie中。*/
@@ -1426,7 +1442,10 @@ class bug extends control
         /* 获取更新前的 bug，并且检查所属执行的权限。*/
         /* Get old bug and check privilege of the execution. */
         $oldBug = $this->bug->getById($bugID);
-        if($this->bugZen->checkBugExecutionPriv($oldBug) === false) return;
+        if(!$oldBug) return $this->send(array('result' => 'fail', 'message' => $this->lang->bug->error->notExist));
+
+        $checkResult = $this->bugZen->checkBugAccessPriv($oldBug);
+        if(($checkResult['result'] ?? '') === 'fail') return $this->send($checkResult);
 
         /* 更新 bug 的需求版本。 */
         /* Update the version of the story. */

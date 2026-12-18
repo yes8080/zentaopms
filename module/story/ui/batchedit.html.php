@@ -63,6 +63,7 @@ $data          = array();
 foreach($stories as $storyID => $story)
 {
     if(empty($story->pri)) $story->pri = $this->config->story->defaultPriority;
+    if(isset($story->estimate)) $story->estimate = helper::formatHours((float)$story->estimate);
     $data[$storyID] = $story;
     foreach($fieldNameList as $fieldName)
     {
@@ -80,7 +81,14 @@ formBatchPanel
     set::items($items),
     set::data(array_values($data)),
     set::customFields(array('list' => $customFields, 'show' => explode(',', $showFields), 'key' => 'batchEditFields')),
-    set::onRenderRow(jsRaw('renderRowData'))
+    set::onRenderRow(jsRaw('renderRowData')),
+    formBatchItem
+    (
+        set::name('id'),
+        set::label($lang->idAB),
+        set::control('hidden'),
+        set::hidden(true)
+    )
 );
 
 render();

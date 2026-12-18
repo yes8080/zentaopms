@@ -30,7 +30,7 @@ formPanel
     formGroup
     (
         set::label($lang->caselib->desc),
-        set::control('editor'),
+        set::control(array('control' => 'editor', 'templateType' => 'caselib')),
         set::name('desc')
     )
 );

@@ -315,6 +315,7 @@ foreach($bugInfo as $infoKey => $infoValue)
 }
 
 
+foreach($stories as $story) $story->estimate = helper::formatHours((float)$story->estimate) . $config->hourUnit;
 panel
 (
     formPanel

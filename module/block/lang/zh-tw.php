@@ -53,6 +53,7 @@ $lang->block->prevPage        = '上一頁';
 $lang->block->nextPage        = '下一頁';
 $lang->block->experience      = '開始體驗';
 
+$lang->block->featureNoticeBrand  = '禪道智能研發工廠';
 $lang->block->leftToday           = '今天剩餘工作總計';
 $lang->block->myTask              = '我的任務';
 $lang->block->myStory             = "我的{$lang->SRCommon}";

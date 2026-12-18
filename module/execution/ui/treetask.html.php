@@ -56,7 +56,7 @@ div
             span
             (
                 setClass('ml-2 font-bold'),
-                helper::formatHours($task->estimate) . ' ' . $lang->execution->workHourUnit
+                helper::formatEffort((float)$task->estimate)
             )
         ),
         div
@@ -66,7 +66,7 @@ div
             span
             (
                 setClass('ml-2 font-bold'),
-                helper::formatHours($task->consumed) . ' ' . $lang->execution->workHourUnit
+                helper::formatEffort((float)$task->consumed)
             )
         ),
         div
@@ -76,7 +76,7 @@ div
             span
             (
                 setClass('ml-2 font-bold'),
-                helper::formatHours($task->left) . ' ' . $lang->execution->workHourUnit
+                helper::formatEffort((float)$task->left)
             )
         ),
         div

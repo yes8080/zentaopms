@@ -38,7 +38,7 @@ foreach($relation as $key => $story)
         ),
         h::td
         (
-            $story->estimate
+            helper::formatHours((float)$story->estimate)
         ),
         h::td
         (

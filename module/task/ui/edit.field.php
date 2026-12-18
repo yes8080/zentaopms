@@ -150,7 +150,7 @@ $buildAssignedTo = function() use($assignedToRequired)
 
 $buildConsumed = function()
 {
-    global $lang, $app;
+    global $app;
     $recordWorkhourDisabled = !empty(data('task.children')) ? 'disabled' : '';
 
     return inputGroup
@@ -160,7 +160,7 @@ $buildConsumed = function()
         (
             setClass('span-text'),
             setID('consumedSpan'),
-            data('task.consumed') . $lang->task->suffixHour
+            helper::formatEffortSplit((float)data('task.consumed'))
         ),
         $app->control->task->isClickable(data('task'), 'recordWorkhour') ? btn
         (
@@ -324,9 +324,9 @@ $fields->field('estimate')
     ->position('basic')
     ->group($lang->task->legendEffort)
     ->required(strpos(",{$config->task->edit->requiredFields},", ",estimate,") !== false)
-    ->control('inputControl', array('id' => 'estimate', 'suffix' => $lang->task->suffixHour, 'suffixWidth' => 20))
+    ->control('effortInput')
     ->readonly($estimateReadonly)
-    ->value(helper::formatHours(data('task.estimate')));
+    ->value(is_null(data('task.estimate')) ? null : (string)data('task.estimate'));
 
 $fields->field('consumed')
     ->position('basic')
@@ -336,9 +336,9 @@ $fields->field('consumed')
 $fields->field('left')
     ->position('basic')
     ->group($lang->task->legendEffort)
-    ->control('inputControl', array('id' => 'left', 'suffix' => $lang->task->suffixHour, 'suffixWidth' => 20))
+    ->control('effortInput')
     ->readonly($leftReadonly)
-    ->value(helper::formatHours(data('task.left')));
+    ->value(is_null(data('task.left')) ? null : (string)data('task.left'));
 
 /* ====== Sidebar: legendLife ====== */
 

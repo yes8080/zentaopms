@@ -43,7 +43,7 @@ div
                             setClass('font-bold text-danger mt-2 mb-4'),
                             sprintf($lang->gitfox->upgradeGitFoxTip, $currentVersion, $currentEdition, $requiredVersion, $requiredEdition)
                         ),
-                        div
+                        !$config->inContainer ? div
                         (
                             setClass('mb-2 mt-5'),
                             div(setClass('font-bold'), $lang->gitfox->UpgradeScript),
@@ -54,7 +54,7 @@ div
                                 $script,
                                 btn(setClass('ghost ml-2'), set(array('icon' => 'copy', 'url' => 'javascript:copyCommand("#script");'))),
                             ),
-                        )
+                        ) : null
                     )
                 ),
                 set::actions

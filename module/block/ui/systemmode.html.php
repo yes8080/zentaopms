@@ -32,7 +32,7 @@ function printSystemMode()
                     img
                     (
                         set('class', 'p-2'),
-                        set('src', $config->webRoot . "theme/default/images/guide/{$mode}_" . (common::checkNotCN() ? 'en' : 'cn') . ".png")
+                        set('src', $app->getWebRoot() . "theme/default/images/guide/{$mode}_" . (common::checkNotCN() ? 'en' : 'cn') . ".png")
                     ),
                     div
                     (
@@ -77,7 +77,7 @@ function printSystemMode()
                 img
                 (
                     set('class', 'p-2'),
-                    set('src', $config->webRoot . "theme/default/images/guide/{$mode}_" . (common::checkNotCN() ? 'en' : 'cn') . ".png")
+                    set('src', $app->getWebRoot() . "theme/default/images/guide/{$mode}_" . (common::checkNotCN() ? 'en' : 'cn') . ".png")
                 ),
                 div
                 (
